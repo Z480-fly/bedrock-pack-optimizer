@@ -8,7 +8,7 @@ Supersedes `RESEARCH.md` where the two disagree.
 
 **Build with changes — narrowly.** The file-level core is real: a Bedrock add-on shrank from 68,022 to 33,893 bytes (50.2%), every one of the 331,008 RGBA channels in its 12 PNGs stayed identical, and BDS 1.26.70.3 loaded the optimized behavior pack with 0 errors. But that 50.2% is a best case: the test add-on is 140 KB of PNG-heavy resource pack and 47 KB of behavior-pack content, with no audio or TGA. Mojang's own packs are only **12.24% PNG + JSON by raw bytes**; 61.55% is FSB audio, 9.80% is TGA, and 10.09% is `.lang` [OBSERVED, GitHub tree API, 2026-12-13]. A general "5–15% smaller" promise is not supported for audio- or TGA-heavy packs [INFERRED] (from V7 and the v1 scope). Build a verification-first, offline CLI for PNG- and JSON-heavy packs and for behavior-pack-heavy add-ons, with no audio, TGA, lossy, resize or unused-file removal in v1. Do not ship until a clean client passes import, texture, animation, sound and behavior checks. The most important discovery is that BDS and Creator Tools both missed a missing RP texture; BDS also missed a missing loot table and a missing trade table. The tool must check references itself and must not use those tools as its only gate.
 
-**Checker-first update (2026-12-13):** The plan now puts a checker first. See §15. The general checker is not worth building: a free website, Bedrock Tools, already claims to resolve the main missing references, and Spyglass covers many checks in CI [INFERRED]. The site claim is not tested by us; see V23. A narrow offline, browser-local checker is worth building only if "no upload" is a hard rule. The optimizer is a later bonus.
+**Checker-first update (2026-12-13):** The plan now puts a checker first. See §15. The general checker is not worth building: a free website, Bedrock Tools, already claims to resolve the main missing references, and Spyglass covers many checks in CI [INFERRED]. The site claim is not tested by us; see V23. A narrow offline, browser-local checker is worth building only if "no upload" is a hard rule. The optimizer is a later bonus. The best reuse of the research is a Spyglass contribution; see §16.
 
 ## 0. Inputs and assumptions
 
@@ -468,6 +468,18 @@ All sources below were read in this session on 2026-12-13, directly or through t
 | S28 | [Reddit — texture/item threads](https://www.reddit.com/r/BedrockAddons/comments/1d7d8l2/debugging_new_addon/)<br>[Texture error](https://www.reddit.com/r/BedrockAddons/comments/l9z8zq/can_someone_help_me_the_texture_isnt_working/)<br>[Item JSON errors](https://www.reddit.com/r/BedrockAddons/comments/1ou4m69/itemjson_errors/) | Texture not showing; item icon error; schema warnings; recipe missing item. |
 | S29 | [CurseForge — Empire Expansion](https://www.curseforge.com/minecraft-bedrock/addons/empire-expansion/comments)<br>[Biomes O' Discovery](https://www.curseforge.com/minecraft-bedrock/addons/bod/comments)<br>[Loot Bags 3D](https://www.curseforge.com/minecraft-bedrock/addons/loot-bags-3d/comments)<br>[Immersive Ambient Sounds](https://www.curseforge.com/minecraft-bedrock/addons/immersive-ambient-sounds/comments) | Repeated "missing dependencies" reports; missing texture. |
 | S30 | [Reddit — loot/trade threads](https://www.reddit.com/r/BedrockAddons/comments/1cnymtg/adding_loot_tables_to_a_custom_entity_chest/)<br>[Trader blank screen](https://www.reddit.com/r/BedrockAddons/comments/1pguang/cant_trade_with_the_trader_from_furniture_addon/)<br>[Mob won't spawn](https://www.reddit.com/r/BedrockAddons/comments/1q2r5mb/anyone_got_any_ideas_why_this_mob_wont_spawn_with/) | Loot table wiring; trade UI blank; mob spawn and loot table. |
+| S31 | [Spyglass — contributing](https://raw.githubusercontent.com/SprightGamesMC/spyglass/main/docs/contributing.md) | Check process, tests, docs, lint, changelog, commit style. |
+| S32 | [Spyglass — link types](https://raw.githubusercontent.com/SprightGamesMC/spyglass/main/src/Types/CrossReferenceTypes.ts) | `LinkKind` has geometry, texture, animation, sound, entity, item, particle; no loot or trade. |
+| S33 | [OptiVorbis README](https://github.com/OptiVorbis/OptiVorbis) | Lossless Vorbis rewrite; decoded audio samples stay the same. |
+| S34 | [Microsoft — custom sounds](https://learn.microsoft.com/en-us/minecraft/creator/documents/addcustomsounds?view=minecraft-bedrock-stable) | `sounds/` folder and `sound_definitions.json`. |
+| S35 | [Minecraft Help — upload a world to a Realm](https://help.minecraft.net/hc/articles/20686744908429) | 4 GB maximum world upload. |
+| S36 | [Minecraft Wiki — Realms](https://minecraft.wiki/w/Realms) | Bedrock plan storage 5/10/25 GB; three worlds; experimental settings blocked. |
+| S37 | [Microsoft — Scripting BDS](https://learn.microsoft.com/en-us/minecraft/creator/documents/bedrockserver/scripting?view=minecraft-bedrock-stable) | Experimental script APIs cannot be used on Realms. |
+| S38 | [Microsoft — @minecraft/server](https://learn.microsoft.com/en-us/minecraft/creator/scriptapi/minecraft/server/minecraft-server?view=minecraft-bedrock-stable) | World, entity, block and item APIs; no pack file read API is documented. |
+| S39 | [Upwork — Bedrock addon](https://www.upwork.com/services/product/development-it-a-professionally-made-minecraft-bedrock-add-on-for-your-worlds-and-servers-1816317924052502920)<br>[Kwork — Bedrock addon](https://kwork.com/games/53854946/design-custom-minecraft-bedrock-addon-behavior-pack-and-resource-pack)<br>[Fiverr — Bedrock addon](https://www.fiverr.com/systemtvrb/create-a-custom-minecraft-bedrock-addon-with-scripting)<br>[Wendermods](https://wendermods.team/)<br>[Timoxa Craft](https://timoxacraft.com/en) | Paid addon work; tiers from $20 to $700; custom fix and update services. |
+| S40 | [Spyglass issue search — loot](https://api.github.com/search/issues?q=repo:SprightGamesMC/spyglass+loot), [trade](https://api.github.com/search/issues?q=repo:SprightGamesMC/spyglass+trade) | No existing loot or trade issue in this pass. |
+| S41 | [Bedrock Wiki — Sounds](https://wiki.bedrock.dev/concepts/sounds) | Bedrock sound files include `.ogg`; `sound_definitions.json`. |
+| S42 | [PackSquash](https://packsquash.aylas.org/) | OGG optimization with OptiVorbis; Java pack tool only. |
 
 Local evidence:
 
@@ -582,6 +594,130 @@ Version 1 should not catch or change:
 The optimizer is a separate bonus. Do not mix it into v1.
 
 This verdict is `[INFERRED]` from the coverage in §15.1 to §15.4. The key falsifier: upload our test add-on with a deleted texture, loot table and trade table to Bedrock Tools. If it reports all three, the general checker is not needed. If it misses them, the narrow checker has a real job.
+
+## 16. Final reuse routes, ranked
+
+This is the last research pass. No code was built. The goal is to reuse the research, the test pack and the probes. Rank is by effort, iPhone use, money or recognition, and existing coverage.
+
+| Rank | Route | Effort | iPhone | Money | Recognition | Best for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Contribute loot/trade check to Spyglass | 3–10 days | No for code; yes to comment | None direct | High | Portfolio and a real fix |
+| 2 | Publish a Spyglass GitHub Action and fixtures | 1–3 days | Yes | None direct | Medium | Low-effort reuse |
+| 3 | Paid addon audit or fix service | 1–2 weeks to launch | Partial | Medium | Low to medium | Income |
+| 4 | Lossless OGG filter for Bedrock | 1–3 weeks | No | Low to medium | Medium | Largest size gap |
+| 5 | Realm preflight checks | 1–2 weeks | No for upload | Low | Low to medium | Niche |
+| 6 | In-game self-test addon | 1–2 weeks | Yes | Low | Medium | iPhone runtime checks |
+| 7 | Public guide and bug reports | 4–12 hours | Yes | None | Medium | Quick portfolio |
+
+### 16.1 CONTRIBUTE: add loot and trade checks to Spyglass
+
+**What it is:** Add a check to Spyglass that resolves loot and trade table paths and reports missing files. Today `PACK/302` covers texture, geometry, animation, sound, entity, item and particle links. `ADDON/211` only checks that the loot or trade path starts with a namespace. The link type list has no loot or trade kind [S31][S32].
+
+**Effort:** 3–10 days. Add two link kinds, collect definitions from the loot and trade folders, read the loot and trade components, add one or two checks, then add tests, docs and a changelog line. Spyglass has a strict test and doc process [S31]. A newcomer should plan for the high end.
+
+**iPhone:** No for coding. You can open the issue and review the pull request from GitHub on a phone.
+
+**Money and recognition:** No direct money. A merged pull request is a public portfolio piece and can lead to consulting work. Acceptance is likely if the change is small and tested, but ask the maintainer first. No loot or trade issue exists today [S40]. The chance is `[INFERRED]`, not a promise.
+
+**What already exists:** Spyglass checks the path namespace, not file existence. Bedrock Tools claims to check the files on a website [S17]. No open-source command-line check was found.
+
+**Verdict:** the best route. It uses the exact gap we found and turns the probe work into a public contribution.
+
+### 16.2 Publish a Spyglass GitHub Action and fixtures
+
+**What it is:** A small action that runs Spyglass on a pack and keeps the JSON report. Add a few fixtures: missing texture, missing loot table, missing trade table, broken resource-pack manifest, BOM and duplicate UUID. Spyglass documents the CI command, but users must write the workflow [S18].
+
+**Effort:** 1–3 days. The action is a thin wrapper. The fixtures are the useful part.
+
+**iPhone:** Yes. You can add the workflow in GitHub's web editor and run it from a phone.
+
+**Money and recognition:** No direct money. It is a useful public tool and a medium portfolio piece.
+
+**What already exists:** Spyglass CI docs. No ready-made Bedrock addon validator action was found in this pass.
+
+**Verdict:** the best low-effort companion to 16.1. Do it after the check is merged, or publish it with the current Spyglass checks first.
+
+### 16.3 AUDIO GAP: lossless OGG optimization
+
+**What it is:** Rewrite Ogg Vorbis files with OptiVorbis. It is lossless: decoded audio samples stay the same [S33]. Bedrock accepts OGG sounds [S34][S41]. Add it to a Bedrock pack tool or a Regolith filter as an opt-in step. Do not re-encode to Opus and do not change mono or stereo.
+
+**Effort:** 1–3 weeks. You need integration, a license review and a client audio test for loops, distance and mono or stereo. The OptiVorbis command-line tool is AGPL; its library is BSD-3. PackSquash uses OptiVorbis for Java packs, but it has no Bedrock support [S11][S42].
+
+**iPhone:** No. This is a desktop or command-line step.
+
+**Money and recognition:** Low to medium. Audio is 61.55% of Mojang's pack bytes, but custom addon savings are unmeasured. OptiVorbis reports a median 9.62% and average 11.35% on its test set [S14]. Test a real addon before promising a number.
+
+**What already exists:** OptiVorbis. PackSquash for Java. Bedrock-Pack-Tool does PNG, JSON and ZIP only [S12]. No Bedrock OGG optimizer was found.
+
+**Verdict:** a good second contribution. It is not the first move because it needs a client test and a license decision.
+
+### 16.4 SERVICE: paid addon audit or fix
+
+**What it is:** A paid audit: run the file checks, find missing references, fix the pack and send a short report. You can use Bedrock Tools or Spyglass for the check and our probe list for the review. The niche is “silent errors,” not general addon development.
+
+**Effort:** 1–2 weeks to set up intake, scope, pricing and a report template. Then ongoing support.
+
+**iPhone:** Partial. You can talk to clients, receive files and send reports. Editing a ZIP and testing a pack on an iPhone is hard.
+
+**Money and recognition:** Medium money, low to medium recognition. Upwork, Kwork and Fiverr listings run from $20 to $700 [S39]. The market is crowded. A written audit with exact file paths is a clear difference.
+
+**What already exists:** Fiverr, Upwork, Kwork, Wendermods and Timoxa. Free help exists on Reddit and Discord. Demand is visible, but trust and reviews take time.
+
+**Verdict:** a possible income route, not the best reuse. Do it only if you want to sell and support work.
+
+### 16.5 REALM-SPECIFIC: a Realm preflight
+
+**What it is:** A checklist or check set for Realm owners: world upload size, plan storage, experimental settings, experimental script APIs, pack versions and load order. Microsoft documents a 4 GB maximum world upload [S35]. The wiki lists 5, 10 and 25 GB storage by plan and says Realms cannot use experimental settings [S36]. Experimental script APIs cannot run on Realms [S37]. No published pack size limit was found.
+
+**Effort:** 1–2 weeks. The lack of a published pack size limit limits the rules. You can check the 4 GB world file, experimental flags and script modules.
+
+**iPhone:** No for the upload. No phone upload route was found in this pass. A web checklist can be read on a phone.
+
+**Money and recognition:** Low money, low to medium recognition. Realms owners do report pack failures and load-order bugs, but the group is smaller than general addon makers.
+
+**What already exists:** Spyglass has `WORLD` checks. Minecraft Creator Tools has `PACKSIZE`. No Realm-specific checker was found.
+
+**Verdict:** narrow. Add it as a Spyglass check or a guide only if Realm users ask for it.
+
+### 16.6 IN-GAME: a self-test addon
+
+**What it is:** A Script API addon that checks runtime content: custom entities, items and blocks are registered, a test entity spawns, a recipe exists, and a short report appears in a form or chat. It cannot read pack files or other packs. The `@minecraft/server` module exposes world, entity, block and item APIs; no pack file read API is documented [S38]. Stable modules work on Realms; experimental APIs do not [S37].
+
+**Effort:** 1–2 weeks for a small self-test. More for a polished tool with forms and reports.
+
+**iPhone:** Yes, if the addon is installed. It needs no computer.
+
+**Money and recognition:** Low money, medium recognition. It is a new angle, but it cannot find install-time errors because it only runs after the pack loads.
+
+**What already exists:** No in-game pack checker was found. The content log and Creator Tools are outside the game. The Script API has no file access.
+
+**Verdict:** a useful companion for runtime checks. It cannot replace a file checker and cannot catch missing textures, loot or trade files.
+
+### 16.7 OTHER: public guide and bug reports
+
+**What it is:** Publish a short guide with the silent failures we proved: BDS and Creator Tools missed a missing texture, loot and trade table; Creator Tools passed a broken resource-pack manifest; BOM was accepted by BDS. Add the six small fixtures and file the gaps in Microsoft feedback. This can be part of the Spyglass pull request.
+
+**Effort:** 4–12 hours.
+
+**iPhone:** Yes, through GitHub or a docs site.
+
+**Money and recognition:** No direct money. Medium recognition for a clear, evidence-based guide.
+
+**What already exists:** Many Bedrock guides, but no public regression corpus with these exact probes was found.
+
+**Verdict:** do it with 16.1, not as a separate product.
+
+### Recommendation
+
+**Contribute the loot and trade file check to Spyglass.**
+
+It is the best reuse of the work. The gap is small and proven. The code is open source under MIT. The project has a clear test and doc process. A merged pull request is a public portfolio piece and helps real creators. It is a better first move than a new checker, an audio tool, a Realm tool or a paid service.
+
+**First 3 steps:**
+
+1. Open a Spyglass issue with a minimal failing pack: one entity with a loot table that does not exist, and one trade table that does not exist. Propose a new check or an extension of `PACK/302`, and ask the maintainer to choose the ID and placement.
+2. Fork the repo and add the two link kinds, the file definitions, the component references, the tests, the docs and the changelog line. Run `npm run lint` and `npm test`.
+3. Open the pull request. After it merges, publish the GitHub Action and the fixture corpus. If the maintainer rejects the change, use the same fixtures for a standalone action and then revisit the audio route.
 
 ## Appendix A — Probe record
 
