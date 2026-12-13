@@ -480,6 +480,13 @@ All sources below were read in this session on 2026-12-13, directly or through t
 | S40 | [Spyglass issue search — loot](https://api.github.com/search/issues?q=repo:SprightGamesMC/spyglass+loot), [trade](https://api.github.com/search/issues?q=repo:SprightGamesMC/spyglass+trade) | No existing loot or trade issue in this pass. |
 | S41 | [Bedrock Wiki — Sounds](https://wiki.bedrock.dev/concepts/sounds) | Bedrock sound files include `.ogg`; `sound_definitions.json`. |
 | S42 | [PackSquash](https://packsquash.aylas.org/) | OGG optimization with OptiVorbis; Java pack tool only. |
+| S43 | [Spyglass — initial commit 75e8741](https://github.com/SprightGamesMC/spyglass/commit/75e8741) | `LinkKind` and `isVanilla` created; no loot or trade kind. |
+| S44 | [Spyglass — CrossReferenceCollector](https://raw.githubusercontent.com/SprightGamesMC/spyglass/main/src/Loaders/CrossReferenceCollector.ts) | No loot or trade collector; entity collector defines only entity and animations. |
+| S45 | [Spyglass — VanillaHashes.json](https://github.com/SprightGamesMC/spyglass/blob/main/src/Data/VanillaHashes.json), [VanillaLoader.ts](https://raw.githubusercontent.com/SprightGamesMC/spyglass/main/src/Loaders/VanillaLoader.ts) | 338 vanilla loot tables and 27 trading tables; `hasPath` can check them. |
+| S46 | [Bedrock Wiki — Loot Tables](https://wiki.bedrock.dev/loot/loot-tables) | Loot tables are used by `/loot`, blocks, mobs and nested entries; they may be anywhere in a pack. |
+| S47 | [Bedrock Wiki — Trade Tables](https://wiki.bedrock.dev/loot/trade-tables) | Trade tables are referenced by an entity component; they may be anywhere and are not registered. |
+| S48 | [Spyglass — CHANGELOG](https://raw.githubusercontent.com/SprightGamesMC/spyglass/main/CHANGELOG.md) | No loot/trade entry; 0.6.0 says link docs list every link kind. |
+| S49 | [GitHub API — Spyglass repo](https://api.github.com/repos/SprightGamesMC/spyglass) | MIT; 0 open issues; discussions off; last push 2026-12-10. |
 
 Local evidence:
 
@@ -718,6 +725,44 @@ It is the best reuse of the work. The gap is small and proven. The code is open 
 1. Open a Spyglass issue with a minimal failing pack: one entity with a loot table that does not exist, and one trade table that does not exist. Propose a new check or an extension of `PACK/302`, and ask the maintainer to choose the ID and placement.
 2. Fork the repo and add the two link kinds, the file definitions, the component references, the tests, the docs and the changelog line. Run `npm run lint` and `npm test`.
 3. Open the pull request. After it merges, publish the GitHub Action and the fixture corpus. If the maintainer rejects the change, use the same fixtures for a standalone action and then revisit the audio route.
+
+## 17. Why Spyglass does not check loot and trade files
+
+Short answer: the check was never built. I found no sign that it was removed or rejected. The current linker tracks 11 ID kinds. Loot and trade are file paths. No issue, pull request or changelog asks for them. Discussions are off. The docs list every link kind and do not say loot or trade is out of scope. I am 95% sure it was never added. I am 70% sure the main reason is scope and false-positive caution, not a policy decision.
+
+### 17.1 What the record shows
+
+- **Issues and pull requests:** GitHub search returns 0 results for loot and 0 for trade. The repo has 0 open issues. Discussions are disabled, so there is no discussion history [S40][S49].
+- **Changelog:** no entry mentions loot or trade. Version 0.6.0 says the `PACK/302` and `PACK/303` docs list every link kind they report [S48].
+- **Git history:** `LinkKind` and the vanilla switch were created in the first commit on 2026-08-27. Later commits do not change them. A history search for loot or trade hits the first import and vanilla data updates, not a link check. There is no added-then-removed check [S43].
+- **Code:** `ItemClassifier` recognizes `loot_table` and `trade_table` file kinds, but `CrossReferenceCollector` has no collector for either. The entity collector reads the entity identifier and animation aliases only. It does not read `minecraft:loot` or a trade component [S44].
+- **Docs:** `PACK/302` lists 11 link kinds: geometry, texture, texture_prefix, animation, animation_alias, render_controller, sound, sound_event, entity, item and particle. `ADDON/211` checks that loot and trade paths are namespaced, but it does not check that the file exists [S19][S20].
+- **Comments:** the project bans comments in `src/` and `tests/`. The docs are the spec. No doc says loot or trade is excluded.
+
+### 17.2 Technical reasons a check needs care
+
+| Risk | What can happen | How a check can handle it |
+| --- | --- | --- |
+| Vanilla table | A custom entity or block points to a vanilla loot or trade table. The file is not in the add-on. | Use `vanilla.hasPath` against the selected samples version. Spyglass already has 338 vanilla loot tables and 27 trading tables. Normalize the `.json` suffix [S45]. |
+| Table outside the usual folder | Loot and trade tables may be placed anywhere in a behavior pack. A folder-only discovery step will miss them. | Resolve the exact path from the component. Accept a matching file anywhere in the pack. Do not rely only on `loot_tables/` or `trading/` [S46][S47]. |
+| Dynamic reference | `/loot`, a script or a command can name a table at runtime. A missing file may never be used, or may be supplied later. | Check only explicit component fields. Do not scan arbitrary script or command strings. Report those as not checked [S46]. |
+| Other pack | A dependency pack can supply the table. The input may not include that pack. | Check all packs in the input. If the path is absent, use a warning, not an error, or allow an ignore rule [S2]. |
+| Nested loot table | A loot table entry with `type: loot_table` points to another table. | Follow the `name` path recursively [S46]. |
+| Version | A vanilla path can be valid in one game version and gone in another. | Use the versioned vanilla data tag. Spyglass already does this for other link kinds [S45]. |
+
+### 17.3 How Bedrock Tools handles vanilla files
+
+Bedrock Tools says it resolves every reference against the archive and against vanilla in the chosen bedrock-samples version. It reports a problem only when the target is in neither place [S17]. That is the right model. It accepts vanilla paths and does not treat them as missing. Spyglass can use the same rule with its own vanilla data. Bedrock Tools uploads the pack; Spyglass is local and is the better base for a contribution.
+
+### 17.4 Most likely reason and confidence
+
+**Most likely reason:** the feature was never built, because the linker is built for IDs and loot/trade are file paths. A careless check would flag vanilla tables, tables outside the usual folder, tables from another pack, and dynamic references. The maintainer may have left it out to keep the validator precise. That is a reasonable design caution, but no public source states it.
+
+**Confidence:** 95% that it was never added or removed. 70% that the main cause is unbuilt scope and false-positive caution, not a deliberate refusal. The remaining 30% is that the maintainer has a private policy or has not considered it.
+
+**Would a contribution be welcome?** Likely yes, but ask first. The project is MIT, has 0 open issues, and has merged outside pull requests. The contributing guide explains how to add a check. There is no public “no” and no existing issue to take. A small, tested check with a clear vanilla rule should be welcome. A broad check that flags valid vanilla or external tables would not be.
+
+**How it would need to handle vanilla tables:** add `loot_table` and `trade_table` link kinds. Index `loot_tables/` and `trading/` as table folders, but accept a matching file anywhere in the pack. Collect references from `minecraft:loot` and the trade-table components. Before reporting, accept a path that exists in the add-on or in `vanilla.hasPath` for the selected version. Normalize case and the `.json` suffix. Add tests for a missing custom table, a present custom table, a vanilla table, a table outside the usual folder, and a table supplied by another pack. If the table is outside the input and a dependency may supply it, warn instead of error.
 
 ## Appendix A — Probe record
 
